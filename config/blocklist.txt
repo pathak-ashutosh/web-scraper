@@ -1,0 +1,20 @@
+# Domains the scraper refuses to fetch. One per line. Comments with #.
+# Matched against the registered domain (e.g. "twitter.com" matches "www.twitter.com").
+
+# social — login walls / hostile to scrapers / use APIs instead
+twitter.com
+x.com
+facebook.com
+instagram.com
+tiktok.com
+linkedin.com
+pinterest.com
+reddit.com
+threads.net
+
+# ad / tracking
+doubleclick.net
+googletagmanager.com
+google-analytics.com
+googlesyndication.com
+adsystem.amazon.com

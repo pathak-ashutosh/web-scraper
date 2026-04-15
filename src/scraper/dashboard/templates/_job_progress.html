@@ -1,0 +1,13 @@
+<div id="job-progress"
+     {% if job.status == 'running' %}
+       hx-get="/jobs/{{ job.id }}"
+       hx-trigger="every 2s"
+       hx-swap="outerHTML"
+     {% endif %}>
+  <section class="summary">
+    <div class="card stat"><div class="dim">status</div><div class="big"><span class="status s-{{ job.status }}">{{ job.status }}</span></div></div>
+    <div class="card stat"><div class="dim">pages</div><div class="big">{{ page_count }}</div></div>
+    <div class="card stat"><div class="dim">errors</div><div class="big">{{ err_count }}</div></div>
+    <div class="card stat"><div class="dim">created</div><div class="big">{{ job.created_at|fmt_dt }}</div></div>
+  </section>
+</div>

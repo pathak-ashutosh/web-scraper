@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}jobs · scraper{% endblock %}
+{% block content %}
+
+<section class="summary">
+  <div class="card stat"><div class="dim">jobs</div><div class="big">{{ jobs|length }}</div></div>
+  <div class="card stat"><div class="dim">pages</div><div class="big">{{ total_pages }}</div></div>
+  <div class="card stat"><div class="dim">errors</div><div class="big">{{ total_errors }}</div></div>
+  <div class="card stat curated">
+    <div class="dim">curated</div>
+    <div class="curated-row">
+      <span class="pill p-untouched">untouched · {{ curated_counts.untouched }}</span>
+      <span class="pill p-use">use · {{ curated_counts.use }}</span>
+      <span class="pill p-discard">discard · {{ curated_counts.discard }}</span>
+      <span class="pill p-review">review · {{ curated_counts.review }}</span>
+    </div>
+  </div>
+</section>
+
+<h2>jobs</h2>
+{% if not jobs %}
+  <p class="dim">No jobs yet. Run <code>scraper crawl ...</code> first.</p>
+{% else %}
+<table class="t">
+  <thead><tr>
+    <th>id</th><th>name</th><th>status</th><th>created</th><th>pages</th><th>errors</th>
+  </tr></thead>
+  <tbody>
+  {% for j in jobs %}
+    <tr>
+      <td>{{ j.id }}</td>
+      <td><a href="/jobs/{{ j.id }}">{{ j.name }}</a></td>
+      <td><span class="status s-{{ j.status }}">{{ j.status }}</span></td>
+      <td class="dim">{{ j.created_at|fmt_dt }}</td>
+      <td>{{ page_counts.get(j.id, 0) }}</td>
+      <td>{{ err_counts.get(j.id, 0) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% endblock %}

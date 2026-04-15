@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title or page.canonical_url|fmt_short(40) }} · scraper{% endblock %}
+{% block content %}
+
+<p class="crumbs"><a href="/pages">pages</a> / <strong>#{{ page.id }}</strong></p>
+
+<section class="page-head">
+  <div>
+    <h2>{{ page.title or "(untitled)" }}</h2>
+    <p class="dim">
+      <a href="{{ page.final_url or page.canonical_url }}" target="_blank" rel="noopener noreferrer">
+        {{ page.final_url or page.canonical_url }}
+      </a>
+    </p>
+  </div>
+  <div id="curate-pill">
+    {% include "_curate_pill.html" with context %}
+  </div>
+</section>
+
+<section class="meta-grid">
+  <div><span class="dim">domain</span><div>{{ page.domain }}</div></div>
+  <div><span class="dim">status</span><div><span class="status s-{{ page.status }}">{{ page.status }}</span></div></div>
+  <div><span class="dim">http</span><div>{{ page.http_status or '-' }}</div></div>
+  <div><span class="dim">type</span><div>{{ page.content_type or '-' }}</div></div>
+  <div><span class="dim">author</span><div>{{ page.author or '-' }}</div></div>
+  <div><span class="dim">date</span><div>{{ page.pub_date or '-' }}</div></div>
+  <div><span class="dim">sitename</span><div>{{ page.sitename or '-' }}</div></div>
+  <div><span class="dim">lang</span><div>{{ page.language or '-' }}</div></div>
+  <div><span class="dim">chars</span><div>{{ page.markdown_chars or 0 }}</div></div>
+  <div><span class="dim">fetched</span><div>{{ page.fetched_at|fmt_dt }}</div></div>
+  <div><span class="dim">cache</span><div>{{ 'yes' if page.from_cache else 'no' }}</div></div>
+  <div><span class="dim">elapsed</span><div>{{ page.elapsed_ms or '-' }} ms</div></div>
+</section>
+
+<p class="dim">
+  snapshot: <code>{{ page.snapshot_path or '-' }}</code>
+  {% if page.snapshot_path %}
+    · <a href="/pages/{{ page.id }}/raw" target="_blank">raw</a>
+  {% endif %}
+</p>
+
+<form hx-post="/pages/{{ page.id }}/edit"
+      hx-target="#save-banner"
+      hx-swap="innerHTML">
+  <label>title
+    <input type="text" name="title" value="{{ page.title or '' }}">
+  </label>
+  <label>notes
+    <input type="text" name="notes" value="{{ page.notes or '' }}" placeholder="curation notes…">
+  </label>
+  <label>markdown
+    <textarea name="markdown" rows="24" spellcheck="false">{{ markdown }}</textarea>
+  </label>
+  <div class="actions">
+    <button type="submit">save</button>
+    <span id="save-banner" class="dim"></span>
+  </div>
+</form>
+
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}job: {{ job.name }} · scraper{% endblock %}
+{% block content %}
+
+<p class="crumbs"><a href="/">jobs</a> / <strong>{{ job.name }}</strong></p>
+
+<div id="job-progress"
+     {% if job.status == 'running' %}
+       hx-get="/jobs/{{ job.id }}"
+       hx-trigger="every 2s"
+       hx-swap="outerHTML"
+     {% endif %}>
+  {% include "_job_progress.html" %}
+</div>
+
+<h2>recent pages</h2>
+{% if not recent %}
+  <p class="dim">No pages yet.</p>
+{% else %}
+<table class="t">
+  <thead><tr>
+    <th>id</th><th>title</th><th>domain</th><th>status</th><th>chars</th><th>fetched</th><th>curated</th>
+  </tr></thead>
+  <tbody>
+  {% for p in recent %}
+    <tr>
+      <td>{{ p.id }}</td>
+      <td><a href="/pages/{{ p.id }}">{{ (p.title or p.canonical_url)|fmt_short(80) }}</a></td>
+      <td class="dim">{{ p.domain }}</td>
+      <td><span class="status s-{{ p.status }}">{{ p.status }}</span></td>
+      <td>{{ p.markdown_chars or 0 }}</td>
+      <td class="dim">{{ p.fetched_at|fmt_dt }}</td>
+      <td><span class="pill p-{{ p.curated }}">{{ p.curated }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="dim"><a href="/pages?job_id={{ job.id }}">all pages in this job →</a></p>
+{% endif %}
+
+{% endblock %}

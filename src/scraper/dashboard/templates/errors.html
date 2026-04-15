@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}errors · scraper{% endblock %}
+{% block content %}
+
+<h2>fetch errors</h2>
+
+<form class="filters" method="get" action="/errors">
+  <select name="job_id">
+    <option value="">— job —</option>
+    {% for j in jobs %}
+      <option value="{{ j.id }}" {% if filter.job_id == j.id %}selected{% endif %}>{{ j.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="error_class">
+    <option value="">— class —</option>
+    {% for c in classes %}
+      <option value="{{ c }}" {% if filter.error_class == c %}selected{% endif %}>{{ c }}</option>
+    {% endfor %}
+  </select>
+  <input type="number" name="limit" min="1" max="1000" value="{{ filter.limit }}">
+  <button type="submit">apply</button>
+  <a class="dim" href="/errors">reset</a>
+</form>
+
+{% if not errors %}
+  <p class="dim">No errors recorded.</p>
+{% else %}
+<table class="t">
+  <thead><tr>
+    <th>id</th><th>class</th><th>url</th><th>message</th><th>occurred</th>
+  </tr></thead>
+  <tbody>
+  {% for e in errors %}
+    <tr>
+      <td>{{ e.id }}</td>
+      <td><span class="errcls e-{{ e.error_class }}">{{ e.error_class }}</span></td>
+      <td class="dim mono">{{ e.url|fmt_short(70) }}</td>
+      <td class="dim">{{ e.message|fmt_short(80) }}</td>
+      <td class="dim">{{ e.occurred_at|fmt_dt }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="dim">{{ errors|length }} row(s)</p>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,62 @@
+# scraper config — edit freely. Env vars (SCRAPER_*) override, see config.py.
+
+[user_agent]
+product = "scraper"
+version = "0.1"
+contact_url = "https://example.com"
+
+[fetch]
+timeout_seconds = 30
+max_retries = 3
+retry_min_wait = 2.0
+retry_max_wait = 8.0
+http2 = true
+follow_redirects = true
+max_redirects = 10
+
+[rate_limit]
+# default: 1 request per second per registered domain
+default_max_requests = 1
+default_per_seconds = 1.0
+# global cap on in-flight requests across all domains
+global_concurrency = 8
+# per-domain overrides (registered domain -> [max_requests, per_seconds])
+[rate_limit.overrides]
+"arxiv.org" = [1, 3.0]   # arxiv API policy: <= 1 req per 3s
+
+[robots]
+respect = true
+cache_ttl_seconds = 3600
+
+[circuit_breaker]
+failure_threshold = 5
+cooldown_seconds = 600
+
+[storage]
+db_path = "scraper.db"
+data_dir = "data"
+exports_dir = "exports"
+http_cache_dir = ".cache/http"
+logs_dir = "logs"
+
+[extraction]
+# trafilatura output below this many chars is "thin" — fall back to Playwright
+min_chars_for_success = 500
+
+[crawl]
+default_depth = 1
+default_max_pages = 200
+same_domain_only = true
+worker_count = 4               # parallel workers within the asyncio loop
+follow_pdf_links = true        # download .pdf links discovered while crawling
+strip_query_in_dedup = false   # set true if you want ?utm_x=… to dedup with the bare URL
+
+[playwright]
+enabled = true
+headless = true
+timeout_seconds = 30
+wait_until = "domcontentloaded"   # one of: load | domcontentloaded | networkidle | commit
+fallback_on_thin = true           # if extraction is thin, retry via headless browser
+
+[blocklist]
+file = "config/blocklist.txt"

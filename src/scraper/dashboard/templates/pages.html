@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}pages · scraper{% endblock %}
+{% block content %}
+
+<h2>pages</h2>
+
+<form class="filters" method="get" action="/pages">
+  <select name="job_id">
+    <option value="">— job —</option>
+    {% for j in jobs %}
+      <option value="{{ j.id }}" {% if filter.job_id == j.id %}selected{% endif %}>{{ j.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="domain">
+    <option value="">— domain —</option>
+    {% for d in domains %}
+      <option value="{{ d }}" {% if filter.domain == d %}selected{% endif %}>{{ d }}</option>
+    {% endfor %}
+  </select>
+  <select name="curated">
+    <option value="">— curated —</option>
+    {% for s in curated_states %}
+      <option value="{{ s }}" {% if filter.curated == s %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <input type="search" name="q" placeholder="search title / url" value="{{ filter.q or '' }}">
+  <input type="number" name="limit" min="1" max="500" value="{{ filter.limit }}">
+  <button type="submit">apply</button>
+  <a class="dim" href="/pages">reset</a>
+</form>
+
+{% if not pages %}
+  <p class="dim">No pages match.</p>
+{% else %}
+<table class="t">
+  <thead><tr>
+    <th>id</th><th>title</th><th>domain</th><th>chars</th><th>fetched</th><th>curated</th>
+  </tr></thead>
+  <tbody>
+  {% for p in pages %}
+    <tr>
+      <td>{{ p.id }}</td>
+      <td><a href="/pages/{{ p.id }}">{{ (p.title or p.canonical_url)|fmt_short(80) }}</a></td>
+      <td class="dim">{{ p.domain }}</td>
+      <td>{{ p.markdown_chars or 0 }}</td>
+      <td class="dim">{{ p.fetched_at|fmt_dt }}</td>
+      <td><span class="pill p-{{ p.curated }}">{{ p.curated }}</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="dim">{{ pages|length }} row(s) · limit {{ filter.limit }}</p>
+{% endif %}
+
+{% endblock %}

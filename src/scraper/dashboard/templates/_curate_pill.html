@@ -1,0 +1,13 @@
+<div id="curate-pill" class="curate-pill">
+  {% set current = current if current is defined else page.curated %}
+  {% set pid = page_id if page_id is defined else page.id %}
+  <span class="dim">curated:</span>
+  {% for s in curated_states %}
+    <button type="button"
+            class="pill p-{{ s }} {% if current == s %}is-active{% endif %}"
+            hx-post="/pages/{{ pid }}/curate"
+            hx-vals='{"state": "{{ s }}"}'
+            hx-target="#curate-pill"
+            hx-swap="outerHTML">{{ s }}</button>
+  {% endfor %}
+</div>
